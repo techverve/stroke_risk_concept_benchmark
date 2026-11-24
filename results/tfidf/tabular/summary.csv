@@ -1,0 +1,7 @@
+suite,name,mode,seed,oracle_acc,oracle_macro_f1,female_weight
+tabular,cha2ds2_va_s0,semi_structured,0,1.0,1.0,0.3273094059967001
+tabular,cha2ds2_vasc_s0,semi_structured,0,1.0,1.0,42.2473644551947
+tabular,cha2ds2_va_s1,semi_structured,1,1.0,1.0,0.2651438509618178
+tabular,cha2ds2_vasc_s1,semi_structured,1,1.0,1.0,39.41344873581255
+tabular,cha2ds2_va_s2,semi_structured,2,1.0,1.0,1.4298674893964083
+tabular,cha2ds2_vasc_s2,semi_structured,2,1.0,1.0,31.96360409737415

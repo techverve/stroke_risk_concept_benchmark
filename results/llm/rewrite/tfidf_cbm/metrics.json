@@ -1,0 +1,38 @@
+{
+ "suite": "llm_notes",
+ "name": "semi_structured_llm_s0",
+ "n_train": 727,
+ "n_test": 236,
+ "concept_acc": 0.978813559322034,
+ "concept_macro_f1": 0.7669041387107081,
+ "concept_acc_per": {
+  "chf": 0.9788135593220338,
+  "hypertension": 0.9830508474576272,
+  "age_ge_75": 0.9872881355932204,
+  "diabetes": 0.9576271186440678,
+  "stroke_tia": 0.9830508474576272,
+  "vascular": 1.0,
+  "age_65_74": 0.940677966101695,
+  "female": 1.0
+ },
+ "cbm_seq_acc": 0.9449152542372882,
+ "cbm_seq_macro_f1": 0.9454609228478574,
+ "bb_acc": 0.9576271186440678,
+ "bb_macro_f1": 0.9580922351962857,
+ "fact_check": {
+  "n": 3000,
+  "pass_rate": 0.4043333333333333,
+  "fact_match_rate": 0.9333333333333333,
+  "forbidden_rate": 0.5556666666666666,
+  "per_concept_mismatch": {
+   "chf": 0.006666666666666667,
+   "hypertension": 0.010666666666666666,
+   "age_ge_75": 0.001,
+   "diabetes": 0.0006666666666666666,
+   "stroke_tia": 0.0013333333333333333,
+   "vascular": 0.033666666666666664,
+   "age_65_74": 0.016,
+   "female": 0.0
+  }
+ }
+}

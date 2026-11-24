@@ -1,0 +1,13 @@
+{
+ "suite": "tabular",
+ "name": "cha2ds2_vasc_s2",
+ "mode": "semi_structured",
+ "seed": 2,
+ "kw": {
+  "label_rule": "cha2ds2_vasc",
+  "data_type": "tabular"
+ },
+ "oracle_acc": 1.0,
+ "oracle_macro_f1": 1.0,
+ "female_weight": 31.96360409737415
+}

@@ -1,0 +1,4 @@
+suite,name,mode,seed,model,concept_auc_mean,lfcbm_acc,lfcbm_macro_f1
+lfcbm,template_s0,template,0,lfcbm_mpnet,0.6826835873878162,0.893,0.8978375959528911
+lfcbm,semi_structured_s0,semi_structured,0,lfcbm_mpnet,0.722433831196762,0.595,0.5830073456602993
+lfcbm,hard_s0,hard,0,lfcbm_mpnet,0.7127670220488257,0.619,0.6074318357782924

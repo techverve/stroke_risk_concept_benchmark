@@ -1,0 +1,4 @@
+suite,name,mode,model,parse_rate,concept_acc,concept_macro_f1,llm_rule_acc,llm_rule_macro_f1,oracle_rule_acc
+llm_extract,template_s0,template,Qwen/Qwen2.5-7B-Instruct-AWQ,1.0,0.999625,0.9986160058737151,0.999,0.9990599837178106,1.0
+llm_extract,semi_structured_s0,semi_structured,Qwen/Qwen2.5-7B-Instruct-AWQ,1.0,0.982,0.94021735018049,0.948,0.9484506350154506,1.0
+llm_extract,hard_s0,hard,Qwen/Qwen2.5-7B-Instruct-AWQ,1.0,0.97325,0.9055812383992967,0.92,0.9197144234234514,1.0
