@@ -84,12 +84,44 @@ X, C, y = train.note, train.filter(like="c_"), train.y
 
 The note templates were written by hand (with Claude) from standard clinical shorthand. They were not copied from patient records. Each of the 83 phrases, lab ranges and sentence frames was then checked against public sources: CHA2DS2-VASc concept definitions, FDA drug labels (DailyMed), the ADA HbA1c cut-off, ACC/AHA blood pressure and ankle-brachial index cut-offs, the universal heart failure and MI definitions, the AHA/ASA TIA definition, standard abbreviation lists, and NegEx/ConText for negation and family history. 77 were confirmed and 6 were fixed (1 wrong BP range, 5 ambiguous phrases). Real transcribed notes (MTSamples) were spot-checked and use the same wording, for example "history of hypertension" and "status post ... myocardial infarction". Every source and verdict is in `phrase_sources.csv`. No clinician has reviewed the notes yet.
 
+## Experiments
+
+Code in `experiments/`, NRP job specs in `nrp/jobs.yaml`, outputs in `results/`, datasets in `data/`.
+
+| Script | What | Hardware |
+|---|---|---|
+| `run_cpu.py` | TF-IDF CBMs (independent / sequential / hard) vs black-box; sweeps over note mode, missing facts, female rule, correlation, 8 vs 13 concepts, label noise, tabular oracle; 3 seeds | CPU |
+| `run_gpu.py` | ClinicalBERT sequential / joint CBM vs black-box, interventions, sex-flip counterfactuals; LF-CBM-style model (sentence-embedding concept scores, no concept labels) | 1 GPU, 11 GB |
+| `run_llm.py` | Qwen2.5-7B-Instruct-AWQ (vLLM) zero-shot concept extraction + CHA2DS2-VA rule; LLM-written notes with automatic fact checks | 1 GPU, 11 GB |
+
+Every run saves `metrics.json` (incl. intervention curves), `predictions.json` (per test patient) and `collage.png`.
+Per-suite tables: `results/tfidf/<suite>/summary.csv`, `results/bert/summary.csv`, `results/llm/extract_summary.csv`.
+
+**Test accuracy (3 classes, 5,000 patients, mean of 3 seeds where available)**
+
+| Model | template | semi_structured | hard |
+|---|---|---|---|
+| TF-IDF sequential CBM | .997 | .933 | .898 |
+| TF-IDF black-box | .992 | .821 | .782 |
+| ClinicalBERT sequential CBM | 1.00 | .996 | .954 |
+| ClinicalBERT black-box | 1.00 | .984 | .957 |
+| ClinicalBERT joint CBM | .93 | .89 | .79 |
+| LF-CBM-style (no concept labels) | .893 | .595 | .619 |
+| Qwen2.5-7B zero-shot + rule | .999 | .948 | .920 |
+
+Findings so far:
+- CBMs beat the black-box with TF-IDF; with ClinicalBERT concepts are near perfect and both tie.
+- Missing facts leak in `template` mode: every absent condition is negated, so an unmentioned condition must be present (accuracy stays .997 at 40% omitted). In `semi_structured`, CBM drops .933 -> .677 at 40%.
+- Correlation vs leakage: with 20% omitted facts, accuracy rises with correlation (.756 / .784 / .816 at 0 / 1 / 2) because hidden conditions are inferred from co-occurring ones.
+- Joint CBM is unstable across seeds (.64-.98); needs more epochs or a tuned concept-loss weight.
+- LLM-written notes (`data/stroke_risk_llm_written_semi_structured.csv`, 3,000): 93% match all facts, but 56% mention anticoagulants or risk scores against the prompt; 40% pass both checks (`passed` column).
+
 ## Next steps
 
 - [ ] Adapter to the concept-benchmark repo (`ConceptDataset`) and a first run of its pipeline
-- [ ] Core experiments: CBM vs black-box, interventions, easy vs medium vs hard notes
-- [ ] Dataset-specific experiments: missing facts, the female trap, correlation vs leakage
-- [ ] Granularity (8 vs 13 concepts), label noise, model families incl. LF-CBM / LLM
-- [ ] Later: real AF version from MIMIC-IV (needs PhysioNet credentialing)
-- [ ] Optional LLM rewrite of notes with automatic fact checks
+- [x] Core experiments: CBM vs black-box, interventions, easy vs medium vs hard notes
+- [x] Dataset-specific experiments: missing facts, the female trap, correlation vs leakage
+- [x] Granularity (8 vs 13 concepts), label noise, model families incl. LF-CBM / LLM
+- [ ] Later: real AF version from MIMIC-IV (needs PhysioNet credentialing; loader plan in `experiments/mimic_stub.py`)
+- [x] Optional LLM rewrite of notes with automatic fact checks
 - [ ] Write the dataset section of the paper

@@ -1,0 +1,22 @@
+{
+ "suite": "llm_extract",
+ "name": "hard_s0",
+ "mode": "hard",
+ "model": "Qwen/Qwen2.5-7B-Instruct-AWQ",
+ "parse_rate": 1.0,
+ "concept_acc": 0.97325,
+ "concept_macro_f1": 0.9055812383992967,
+ "concept_acc_per": {
+  "chf": 0.904,
+  "hypertension": 0.984,
+  "age_ge_75": 1.0,
+  "diabetes": 0.985,
+  "stroke_tia": 0.992,
+  "vascular": 0.921,
+  "age_65_74": 1.0,
+  "female": 1.0
+ },
+ "llm_rule_acc": 0.92,
+ "llm_rule_macro_f1": 0.9197144234234514,
+ "oracle_rule_acc": 1.0
+}

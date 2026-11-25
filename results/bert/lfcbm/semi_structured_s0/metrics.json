@@ -1,0 +1,21 @@
+{
+ "suite": "lfcbm",
+ "name": "semi_structured_s0",
+ "mode": "semi_structured",
+ "seed": 0,
+ "kw": {},
+ "model": "lfcbm_mpnet",
+ "concept_auc_mean": 0.722433831196762,
+ "concept_auc": {
+  "chf": 0.8196792772755044,
+  "hypertension": 0.8706324750613673,
+  "age_ge_75": 0.6420567667626492,
+  "diabetes": 0.6991143463276523,
+  "stroke_tia": 0.7695336868371803,
+  "vascular": 0.6656024583212778,
+  "age_65_74": 0.5700636440350475,
+  "female": 0.7427879949534162
+ },
+ "lfcbm_acc": 0.595,
+ "lfcbm_macro_f1": 0.5830073456602993
+}

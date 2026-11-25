@@ -1,0 +1,167 @@
+# DSC 291 stroke-risk benchmark jobs on NRP. Code comes from configmap dsc291-code (code.tar.gz of the repo),
+# results go to /shared/dsc291/results on PVC ayush-shared.
+#   dsc291-cpu   CPU only (8 cores): TF-IDF CBM vs black-box, all sweeps, 3 seeds (run_cpu.py)
+#   dsc291-bert  1x GPU >=11 GB: ClinicalBERT concept/joint/black-box models + LF-CBM-style (run_gpu.py)
+#   dsc291-llm   1x GPU >=11 GB: Qwen2.5-7B-AWQ via vLLM, concept extraction + LLM-written notes (run_llm.py)
+# NRP policy: GPU util >40%; CPU 20-200% and RAM 20-150% of requests; limits within 20% of requests; no sleep.
+# Update code (from the repo root): (tar czf /tmp/code.tar.gz stroke_risk experiments) &&
+#   kubectl create configmap dsc291-code --from-file=code.tar.gz=/tmp/code.tar.gz --dry-run=client -o yaml | kubectl apply -f -
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: dsc291-cpu
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 21600
+  ttlSecondsAfterFinished: 604800
+  template:
+    metadata:
+      labels: {run: dsc291-cpu}
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: run
+        image: python:3.11-slim
+        command: ["bash", "-c"]
+        args:
+        - |
+          set -euo pipefail
+          O=/shared/dsc291/results; mkdir -p $O/logs && exec > >(tee -a $O/logs/cpu-$(date +%Y%m%d-%H%M%S).log) 2>&1
+          pip install -q numpy pandas scikit-learn matplotlib joblib 2>&1 | tail -1
+          mkdir -p /code && tar xzf /cfg/code.tar.gz -C /code && cd /code/experiments
+          python run_cpu.py --out $O --jobs 8 ${SMOKE:-}
+          echo "all done"
+        env:
+        - {name: HOME, value: /tmp}
+        - {name: PYTHONUNBUFFERED, value: "1"}
+        - {name: OMP_NUM_THREADS, value: "1"}
+        volumeMounts:
+        - {name: shared, mountPath: /shared}
+        - {name: cfg, mountPath: /cfg}
+        resources:
+          requests: {cpu: "8", memory: 8Gi, ephemeral-storage: 4Gi}
+          limits: {cpu: "8", memory: 8Gi, ephemeral-storage: 4Gi}
+      volumes:
+      - name: shared
+        persistentVolumeClaim: {claimName: ayush-shared}
+      - name: cfg
+        configMap: {name: dsc291-code}
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - {key: topology.kubernetes.io/region, operator: In, values: [us-west]}
+              - {key: kubernetes.io/hostname, operator: NotIn,
+                 values: [k8s-haosu-06.sdsc.optiputer.net, k8s-chase-ci-07.calit2.optiputer.net]}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: dsc291-bert
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 21600
+  ttlSecondsAfterFinished: 604800
+  template:
+    metadata:
+      labels: {run: dsc291-bert}
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: run
+        image: pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime
+        command: ["bash", "-c"]
+        args:
+        - |
+          set -euo pipefail
+          O=/shared/dsc291/results; mkdir -p $O/logs && exec > >(tee -a $O/logs/bert-$(date +%Y%m%d-%H%M%S).log) 2>&1
+          nvidia-smi --query-gpu=name,memory.total --format=csv
+          pip install -q "transformers==4.46.3" pandas scikit-learn matplotlib joblib 2>&1 | tail -1
+          mkdir -p /code && tar xzf /cfg/code.tar.gz -C /code && cd /code/experiments
+          python run_gpu.py --out $O ${SMOKE:-}
+          echo "all done"
+        env:
+        - {name: HOME, value: /tmp}
+        - {name: HF_HOME, value: /shared/.cache/huggingface}
+        - {name: PYTHONUNBUFFERED, value: "1"}
+        - {name: TOKENIZERS_PARALLELISM, value: "false"}
+        volumeMounts:
+        - {name: shared, mountPath: /shared}
+        - {name: cfg, mountPath: /cfg}
+        - {name: dshm, mountPath: /dev/shm}
+        resources:
+          requests: {cpu: "2", memory: 8Gi, ephemeral-storage: 6Gi, nvidia.com/gpu: "1"}
+          limits: {cpu: "2", memory: 8Gi, ephemeral-storage: 6Gi, nvidia.com/gpu: "1"}
+      volumes:
+      - name: shared
+        persistentVolumeClaim: {claimName: ayush-shared}
+      - name: cfg
+        configMap: {name: dsc291-code}
+      - name: dshm
+        emptyDir: {medium: Memory, sizeLimit: 2Gi}
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - {key: topology.kubernetes.io/region, operator: In, values: [us-west]}
+              - {key: nvidia.com/gpu.memory, operator: Gt, values: ["10000"]}   # any GPU with >=11 GB (2080 Ti and up)
+              - {key: kubernetes.io/hostname, operator: NotIn,
+                 values: [k8s-haosu-06.sdsc.optiputer.net, k8s-chase-ci-07.calit2.optiputer.net]}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: dsc291-llm
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 21600
+  ttlSecondsAfterFinished: 604800
+  template:
+    metadata:
+      labels: {run: dsc291-llm}
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: run
+        image: pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime
+        command: ["bash", "-c"]
+        args:
+        - |
+          set -euo pipefail
+          O=/shared/dsc291/results; mkdir -p $O/logs && exec > >(tee -a $O/logs/llm-$(date +%Y%m%d-%H%M%S).log) 2>&1
+          nvidia-smi --query-gpu=name,memory.total --format=csv
+          python -m venv /tmp/venv && . /tmp/venv/bin/activate
+          pip install -q "vllm==0.6.3.post1" "transformers==4.46.3" pandas scikit-learn matplotlib joblib 2>&1 | tail -1
+          mkdir -p /code && tar xzf /cfg/code.tar.gz -C /code && cd /code/experiments
+          python run_llm.py --out $O ${SMOKE:-}
+          echo "all done"
+        env:
+        - {name: HOME, value: /tmp}
+        - {name: HF_HOME, value: /shared/.cache/huggingface}
+        - {name: PYTHONUNBUFFERED, value: "1"}
+        - {name: VLLM_ATTENTION_BACKEND, value: XFORMERS}
+        volumeMounts:
+        - {name: shared, mountPath: /shared}
+        - {name: cfg, mountPath: /cfg}
+        - {name: dshm, mountPath: /dev/shm}
+        resources:
+          requests: {cpu: "2", memory: 12Gi, ephemeral-storage: 15Gi, nvidia.com/gpu: "1"}
+          limits: {cpu: "2", memory: 12Gi, ephemeral-storage: 15Gi, nvidia.com/gpu: "1"}
+      volumes:
+      - name: shared
+        persistentVolumeClaim: {claimName: ayush-shared}
+      - name: cfg
+        configMap: {name: dsc291-code}
+      - name: dshm
+        emptyDir: {medium: Memory, sizeLimit: 4Gi}
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - {key: topology.kubernetes.io/region, operator: In, values: [us-west]}
+              - {key: nvidia.com/gpu.memory, operator: Gt, values: ["10000"]}   # any GPU with >=11 GB (2080 Ti and up)
+              - {key: kubernetes.io/hostname, operator: NotIn,
+                 values: [k8s-haosu-06.sdsc.optiputer.net, k8s-chase-ci-07.calit2.optiputer.net]}
