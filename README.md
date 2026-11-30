@@ -93,6 +93,8 @@ Code in `experiments/`, NRP job specs in `nrp/jobs.yaml`, outputs in `results/`,
 | `run_cpu.py` | TF-IDF CBMs (independent / sequential / hard) vs black-box; sweeps over note mode, missing facts, female rule, correlation, 8 vs 13 concepts, label noise, tabular oracle; 3 seeds | CPU |
 | `run_gpu.py` | ClinicalBERT sequential / joint CBM vs black-box, interventions, sex-flip counterfactuals; LF-CBM-style model (sentence-embedding concept scores, no concept labels) | 1 GPU, 11 GB |
 | `run_llm.py` | Qwen2.5-7B-Instruct-AWQ (vLLM) zero-shot concept extraction + CHA2DS2-VA rule; LLM-written notes with automatic fact checks | 1 GPU, 11 GB |
+| `run_upstream.py` | The [concept-benchmark](https://github.com/ustunb/concept-benchmark) paper's own text pipeline (CBM, black-box, k-flip interventions, alignment) on our splits, via `concept_benchmark_adapter.py`; `compare_upstream.py` builds the side-by-side table | 1 GPU, 11 GB |
+| `run_upstream_cem.py` | Their CBM / CEM / ProbCBM / ECBM implementations (`experiments/baselines`, official `cem` package) on frozen ClinicalBERT note embeddings | 1 GPU, 11 GB |
 
 Every run saves `metrics.json` (incl. intervention curves), `predictions.json` (per test patient) and `collage.png`.
 Per-suite tables: `results/tfidf/<suite>/summary.csv`, `results/bert/summary.csv`, `results/llm/extract_summary.csv`.
@@ -109,6 +111,21 @@ Per-suite tables: `results/tfidf/<suite>/summary.csv`, `results/bert/summary.csv
 | LF-CBM-style (no concept labels) | .893 | .595 | .619 |
 | Qwen2.5-7B zero-shot + rule | .999 | .948 | .920 |
 
+**Running the paper's pipeline (`run_upstream.py`).** `concept_benchmark_adapter.to_concept_dataset` turns the output of `make_splits` into their `ConceptDataset` and installs our train/val/test splits as they are (their `.sample()` is never called). Each run stores a hash of its patient ids per split, and `compare_upstream.py` only puts two runs side by side if their test patients are identical. Each comparison changes one thing:
+
+| Comparison | What changes |
+|---|---|
+| `upstream/paper` vs their Robots-text numbers | only the data (all of their robot-text hyperparameters, DistilBERT) |
+| `upstream/paper` vs `upstream/clinicalbert` | only the encoder |
+| `upstream/clinicalbert` vs `bert` (ours) | only the method (their detector and head vs ours), on the same patients and with the same metric code |
+| `up_cbm_acc` vs `up_ourhead_ind_acc` | only the label head, on the same detector outputs |
+
+Where we had to depart from their code (also listed in each `metrics.json`): their black-box is fixed at 2 classes, so it is rerun with 3. Their alignment is binary-only, so it runs on "recommend vs not". LF-CBM is not part of their text pipeline.
+
+**CEM, ProbCBM and ECBM (`run_upstream_cem.py`).** Their implementations accept any input, but they have no text front end. So each note is turned into a fixed vector by a frozen ClinicalBERT (mean-pooled), and all four families (their CBM, CEM, ProbCBM, ECBM) are trained on those vectors. Every family gets the same input vectors, the same backbone network (their `TabularBackbone`), their `RobotBenchmarkConfig` defaults passed as the object itself, and the same k-flip interventions. Only the family changes. Because the encoder is frozen, compare these numbers across families and with their Robots CEM results, not with the fine-tuned models above.
+
+**Hardware.** All earlier GPU results ran on an RTX 2080 Ti (see `results/logs`). Both upstream jobs are pinned to that GPU model, and each run records its GPU, torch and transformers versions. `compare_upstream.py` drops pairs that ran on different GPUs unless `--allow-gpu-mismatch` is passed. Torch still differs (2.5.1 for our runs, 2.8.0 from their lockfile), which is recorded in each run but can't be avoided while using their pinned environment. Setup: clone their repo at the commit pinned in `UPSTREAM_COMMIT`, run `uv sync`, then `CONCEPT_BENCHMARK_DIR=<clone> <clone>/.venv/bin/python experiments/run_upstream.py --out results`, or use the `dsc291-upstream` NRP job.
+
 Findings so far:
 - CBMs beat the black-box with TF-IDF; with ClinicalBERT concepts are near perfect and both tie.
 - Missing facts leak in `template` mode: every absent condition is negated, so an unmentioned condition must be present (accuracy stays .997 at 40% omitted). In `semi_structured`, CBM drops .933 -> .677 at 40%.
@@ -118,7 +135,9 @@ Findings so far:
 
 ## Next steps
 
-- [ ] Adapter to the concept-benchmark repo (`ConceptDataset`) and a first run of its pipeline
+- [x] Adapter to the concept-benchmark repo (`ConceptDataset`), with split checks (`tests/test_adapter.py`)
+- [ ] First run of their pipeline (`dsc291-upstream` job), then `compare_upstream.py` for the comparison table
+- [ ] First run of their CBM / CEM / ProbCBM / ECBM on frozen note embeddings (`dsc291-upstream-cem` job)
 - [x] Core experiments: CBM vs black-box, interventions, easy vs medium vs hard notes
 - [x] Dataset-specific experiments: missing facts, the female trap, correlation vs leakage
 - [x] Granularity (8 vs 13 concepts), label noise, model families incl. LF-CBM / LLM

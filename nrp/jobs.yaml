@@ -3,6 +3,10 @@
 #   dsc291-cpu   CPU only (8 cores): TF-IDF CBM vs black-box, all sweeps, 3 seeds (run_cpu.py)
 #   dsc291-bert  1x GPU >=11 GB: ClinicalBERT concept/joint/black-box models + LF-CBM-style (run_gpu.py)
 #   dsc291-llm   1x GPU >=11 GB: Qwen2.5-7B-AWQ via vLLM, concept extraction + LLM-written notes (run_llm.py)
+#   dsc291-upstream 1x GPU >=11 GB: concept-benchmark paper's text pipeline on our splits, variants paper +
+#                clinicalbert (run_upstream.py; upstream pinned to UPSTREAM_COMMIT in concept_benchmark_adapter.py)
+#   dsc291-upstream-cem 1x GPU: their CBM / CEM / ProbCBM / ECBM on frozen ClinicalBERT note embeddings (run_upstream_cem.py)
+#   Both upstream jobs are pinned to RTX 2080 Ti, the GPU of the existing bert/llm results.
 # NRP policy: GPU util >40%; CPU 20-200% and RAM 20-150% of requests; limits within 20% of requests; no sleep.
 # Update code (from the repo root): (tar czf /tmp/code.tar.gz stroke_risk experiments) &&
 #   kubectl create configmap dsc291-code --from-file=code.tar.gz=/tmp/code.tar.gz --dry-run=client -o yaml | kubectl apply -f -
@@ -163,5 +167,139 @@ spec:
             - matchExpressions:
               - {key: topology.kubernetes.io/region, operator: In, values: [us-west]}
               - {key: nvidia.com/gpu.memory, operator: Gt, values: ["10000"]}   # any GPU with >=11 GB (2080 Ti and up)
+              - {key: kubernetes.io/hostname, operator: NotIn,
+                 values: [k8s-haosu-06.sdsc.optiputer.net, k8s-chase-ci-07.calit2.optiputer.net]}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: dsc291-upstream
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 21600
+  ttlSecondsAfterFinished: 604800
+  template:
+    metadata:
+      labels: {run: dsc291-upstream}
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: run
+        image: python:3.11-bookworm
+        command: ["bash", "-c"]
+        args:
+        - |
+          set -euo pipefail
+          O=/shared/dsc291/results; mkdir -p $O/logs && exec > >(tee -a $O/logs/upstream-$(date +%Y%m%d-%H%M%S).log) 2>&1
+          nvidia-smi --query-gpu=name,memory.total --format=csv
+          apt-get update -qq && apt-get install -y -qq libcairo2-dev pkg-config >/dev/null
+          pip install -q uv
+          mkdir -p /code && tar xzf /cfg/code.tar.gz -C /code
+          COMMIT=$(python -c "import re;print(re.search(r'UPSTREAM_COMMIT = \"(\w+)\"', open('/code/experiments/concept_benchmark_adapter.py').read())[1])")
+          git clone -q https://github.com/ustunb/concept-benchmark /up && git -C /up checkout -q $COMMIT
+          (cd /up && uv sync --frozen -q)        # their lockfile: exact versions they pin (torch 2.8.0, numpy 2.2.6)
+          export CONCEPT_BENCHMARK_DIR=/up
+          cd /code/experiments
+          for V in paper clinicalbert; do
+            /up/.venv/bin/python run_upstream.py --out $O --variant $V \
+              --suites core,missing,female,correlation,granularity,noise ${SMOKE:-}
+          done
+          echo "all done"
+        env:
+        - {name: HOME, value: /tmp}
+        - {name: HF_HOME, value: /shared/.cache/huggingface}
+        - {name: PYTHONUNBUFFERED, value: "1"}
+        - {name: TOKENIZERS_PARALLELISM, value: "false"}
+        volumeMounts:
+        - {name: shared, mountPath: /shared}
+        - {name: cfg, mountPath: /cfg}
+        - {name: dshm, mountPath: /dev/shm}
+        resources:
+          requests: {cpu: "2", memory: 12Gi, ephemeral-storage: 16Gi, nvidia.com/gpu: "1"}
+          limits: {cpu: "2", memory: 12Gi, ephemeral-storage: 16Gi, nvidia.com/gpu: "1"}
+      volumes:
+      - name: shared
+        persistentVolumeClaim: {claimName: ayush-shared}
+      - name: cfg
+        configMap: {name: dsc291-code}
+      - name: dshm
+        emptyDir: {medium: Memory, sizeLimit: 2Gi}
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - {key: topology.kubernetes.io/region, operator: In, values: [us-west]}
+              # same GPU model as the results/bert and results/llm runs (see results/logs): keeps numbers comparable
+              - {key: nvidia.com/gpu.product, operator: In, values: [NVIDIA-GeForce-RTX-2080-Ti]}
+              - {key: kubernetes.io/hostname, operator: NotIn,
+                 values: [k8s-haosu-06.sdsc.optiputer.net, k8s-chase-ci-07.calit2.optiputer.net]}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: dsc291-upstream-cem
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 21600
+  ttlSecondsAfterFinished: 604800
+  template:
+    metadata:
+      labels: {run: dsc291-upstream-cem}
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: run
+        image: python:3.11-bookworm
+        command: ["bash", "-c"]
+        args:
+        - |
+          set -euo pipefail
+          O=/shared/dsc291/results; mkdir -p $O/logs && exec > >(tee -a $O/logs/upstream_cem-$(date +%Y%m%d-%H%M%S).log) 2>&1
+          nvidia-smi --query-gpu=name,memory.total --format=csv
+          apt-get update -qq && apt-get install -y -qq libcairo2-dev pkg-config >/dev/null
+          pip install -q uv
+          mkdir -p /code && tar xzf /cfg/code.tar.gz -C /code
+          COMMIT=$(python -c "import re;print(re.search(r'UPSTREAM_COMMIT = \"(\w+)\"', open('/code/experiments/concept_benchmark_adapter.py').read())[1])")
+          git clone -q https://github.com/ustunb/concept-benchmark /up && git -C /up checkout -q $COMMIT
+          (cd /up && uv sync --frozen -q)        # their lockfile: exact versions they pin (torch 2.8.0, numpy 2.2.6)
+          git clone -q https://github.com/mateoespinosa/cem /up/third_party/cem   # where their baselines look for it
+          TORCH_BEFORE=$(/up/.venv/bin/python -c "import torch, numpy; print(torch.__version__, numpy.__version__)")
+          uv pip install -q --python /up/.venv/bin/python "pytorch-lightning>=1.6,<2.0" "torchmetrics<1.0"
+          TORCH_AFTER=$(/up/.venv/bin/python -c "import torch, numpy; print(torch.__version__, numpy.__version__)")
+          [ "$TORCH_BEFORE" = "$TORCH_AFTER" ] || { echo "torch/numpy changed: $TORCH_BEFORE -> $TORCH_AFTER"; exit 1; }
+          (cd /up && .venv/bin/python -c "import experiments.baselines as b; b.require_cem_dependencies(include_probcbm_training_helper=True); print('cem ok')")
+          export CONCEPT_BENCHMARK_DIR=/up
+          cd /code/experiments
+          /up/.venv/bin/python run_upstream_cem.py --out $O \
+            --suites core,missing,female,correlation,granularity,noise ${SMOKE:-}
+          echo "all done"
+        env:
+        - {name: HOME, value: /tmp}
+        - {name: HF_HOME, value: /shared/.cache/huggingface}
+        - {name: PYTHONUNBUFFERED, value: "1"}
+        - {name: TOKENIZERS_PARALLELISM, value: "false"}
+        volumeMounts:
+        - {name: shared, mountPath: /shared}
+        - {name: cfg, mountPath: /cfg}
+        - {name: dshm, mountPath: /dev/shm}
+        resources:
+          requests: {cpu: "2", memory: 12Gi, ephemeral-storage: 16Gi, nvidia.com/gpu: "1"}
+          limits: {cpu: "2", memory: 12Gi, ephemeral-storage: 16Gi, nvidia.com/gpu: "1"}
+      volumes:
+      - name: shared
+        persistentVolumeClaim: {claimName: ayush-shared}
+      - name: cfg
+        configMap: {name: dsc291-code}
+      - name: dshm
+        emptyDir: {medium: Memory, sizeLimit: 2Gi}
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - {key: topology.kubernetes.io/region, operator: In, values: [us-west]}
+              # same GPU model as the results/bert and results/llm runs (see results/logs): keeps numbers comparable
+              - {key: nvidia.com/gpu.product, operator: In, values: [NVIDIA-GeForce-RTX-2080-Ti]}
               - {key: kubernetes.io/hostname, operator: NotIn,
                  values: [k8s-haosu-06.sdsc.optiputer.net, k8s-chase-ci-07.calit2.optiputer.net]}
