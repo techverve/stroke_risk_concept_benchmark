@@ -116,9 +116,24 @@ Findings so far:
 - Joint CBM is unstable across seeds (.64-.98); needs more epochs or a tuned concept-loss weight.
 - LLM-written notes (`data/stroke_risk_llm_written_semi_structured.csv`, 3,000): 93% match all facts, but 56% mention anticoagulants or risk scores against the prompt; 40% pass both checks (`passed` column).
 
+### Round 2 (3 seeds; `results/round2_summary/`)
+
+- **Joint CBM is fixed by longer training**: 8 epochs, lambda 1 gives .989 / .986 / .957 (template / semi / hard), seed std <= .02 (4 epochs: .93 / .89 / .79). lambda 5 gives perfect concepts but ~.61 accuracy.
+- **BERT setting variants** (seq. CBM / black box): 20% missing .845 / .854; correlation 2 .873 / .879; 20% label noise (clean labels) .902 / .975; 13 subtypes .995 / .987. Joint CBM recovers about twice as many hidden positives (.28 vs .13 at correlation 1, .46 vs .30 at correlation 2).
+- **Upstream concept-benchmark text pipeline** (TextConceptDetector + logistic front end vs DistilBERT), soft concepts:
+
+| Notes | CBM k=0 | CBM k=1 | CBM k=all | Expert (80%) k=1 | DistilBERT |
+|---|---|---|---|---|---|
+| template | .862 | .977 | .980 | .897 | 1.00 |
+| semi_structured | .735 | .938 | .951 | .851 | .958 |
+| hard | .662 | .891 | .918 | .798 | .979 |
+| semi + 20% missing | .483 | .770 | .886 | .689 | .858 |
+
+  With upstream's default binary concepts the k-flip policy selects no instances (`results/conceptbench/`). Upstream alignment needs binary labels, so it does not apply to our 3 classes.
+
 ## Next steps
 
-- [ ] Adapter to the concept-benchmark repo (`ConceptDataset`) and a first run of its pipeline
+- [x] Adapter to the concept-benchmark repo (`ConceptDataset`) and a first run of its pipeline (`experiments/run_conceptbench.py`)
 - [x] Core experiments: CBM vs black-box, interventions, easy vs medium vs hard notes
 - [x] Dataset-specific experiments: missing facts, the female trap, correlation vs leakage
 - [x] Granularity (8 vs 13 concepts), label noise, model families incl. LF-CBM / LLM
