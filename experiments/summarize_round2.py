@@ -69,17 +69,21 @@ def main():
     t3.to_csv(out / "lfcbm_3seeds.csv")
     print("== LF-CBM-style (3 seeds) ==\n", t3.to_string(), "\n")
 
-    # 4. Upstream concept-benchmark pipeline
-    cb = load(list((r / "conceptbench").glob("*/metrics.json")))
-    cb["setting"] = cb["name"].str.replace(r"_s\d+$", "", regex=True)
-    cols = ["concept_acc", "cb_cbm_acc", "cb_dnn_acc", "all_concepts_corrected_acc"] + sorted(
-        c for c in cb if c.startswith("interv_") and not c.endswith("n_intervened")) + sorted(
-        c for c in cb if c.endswith("n_intervened")) + ["align_original_acc", "align_aligned_acc"]
-    t4 = mean_std(cb, ["setting"], cols)
-    t4.to_csv(out / "conceptbench_3seeds.csv")
-    print("== Upstream concept-benchmark text pipeline (3 seeds) ==\n", t4.T.to_string(), "\n")
-    if "align_error" in cb:
-        print("alignment errors:", cb["align_error"].dropna().unique()[:3])
+    # 4. Upstream concept-benchmark pipeline (binary = upstream default, soft = continuous concept outputs)
+    for d in ("conceptbench", "conceptbench_soft"):
+        files = list((r / d).glob("*/metrics.json"))
+        if not files:
+            continue
+        cb = load(files)
+        cb["setting"] = cb["name"].str.replace(r"_s\d+$", "", regex=True)
+        cols = ["concept_acc", "cb_cbm_acc", "cb_dnn_acc", "all_concepts_corrected_acc"] + sorted(
+            c for c in cb if c.startswith("interv_") and not c.endswith("n_intervened")) + sorted(
+            c for c in cb if c.endswith("n_intervened")) + ["align_original_acc", "align_aligned_acc"]
+        t4 = mean_std(cb, ["setting"], cols)
+        t4.to_csv(out / f"{d}_3seeds.csv")
+        print(f"== Upstream concept-benchmark text pipeline: {d} (3 seeds) ==\n", t4.T.to_string(), "\n")
+        if "align_error" in cb:
+            print("alignment errors:", cb["align_error"].dropna().unique()[:3])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,9 @@
+budget,threshold,accuracy,predictions_intervened_on,predictions_changed,total_concept_confirmations,total_concept_edits_made,regime,seed,human_accuracy
+0,0.3,0.64,0,0,0,0,baseline,1,1.0
+1,0.3,0.863,597,165,597,165,baseline,1,1.0
+3,0.3,0.887,598,189,1607,190,baseline,1,1.0
+8,0.3,0.888,598,190,3571,258,baseline,1,1.0
+0,0.3,0.64,0,0,0,0,expert,1,1.0
+1,0.3,0.768,597,217,597,217,expert,1,1.0
+3,0.3,0.622,598,373,1607,464,expert,1,1.0
+8,0.3,0.519,598,464,3571,854,expert,1,1.0

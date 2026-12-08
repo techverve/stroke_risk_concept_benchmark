@@ -1,0 +1,142 @@
+name, memory.total [MiB]
+NVIDIA TITAN Xp, 12288 MiB
+debconf: delaying package configuration, since apt-utils is not installed
+4cad594f7344c2d9409b04b71918d378b12190ec
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable.It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+/opt/conda/lib/python3.11/site-packages/torch/autograd/graph.py:823: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:683.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+  0%|          | 0/256 [00:00<?, ?it/s]100%|██████████| 256/256 [00:00<00:00, 4753.95it/s]
+Some weights of DistilBertForSequenceClassification were not initialized from the model checkpoint at distilbert-base-uncased and are newly initialized: ['classifier.bias', 'classifier.weight', 'pre_classifier.bias', 'pre_classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+  0%|          | 0/8 [00:00<?, ?it/s]100%|██████████| 8/8 [00:00<00:00, 569.77it/s]
+  0%|          | 0/92 [00:00<?, ?it/s] 58%|█████▊    | 53/92 [00:00<00:00, 528.99it/s]100%|██████████| 92/92 [00:00<00:00, 518.45it/s]
+  0%|          | 0/255 [00:00<?, ?it/s] 25%|██▌       | 64/255 [00:00<00:00, 629.45it/s] 50%|████▉     | 127/255 [00:00<00:00, 416.55it/s] 68%|██████▊   | 173/255 [00:00<00:00, 305.84it/s] 82%|████████▏ | 208/255 [00:00<00:00, 220.42it/s] 92%|█████████▏| 235/255 [00:01<00:00, 156.00it/s]100%|██████████| 255/255 [00:01<00:00, 99.96it/s] 100%|██████████| 255/255 [00:01<00:00, 161.21it/s]
+  0%|          | 0/8 [00:00<?, ?it/s]100%|██████████| 8/8 [00:00<00:00, 576.19it/s]
+  0%|          | 0/92 [00:00<?, ?it/s] 58%|█████▊    | 53/92 [00:00<00:00, 529.22it/s]100%|██████████| 92/92 [00:00<00:00, 518.91it/s]
+  0%|          | 0/255 [00:00<?, ?it/s] 25%|██▌       | 64/255 [00:00<00:00, 630.94it/s] 50%|█████     | 128/255 [00:00<00:00, 415.29it/s] 68%|██████▊   | 174/255 [00:00<00:00, 304.49it/s] 82%|████████▏ | 209/255 [00:00<00:00, 222.93it/s] 93%|█████████▎| 236/255 [00:01<00:00, 154.83it/s]100%|██████████| 255/255 [00:01<00:00, 162.11it/s]
+[conceptbench/template_s0] concept 0.935 cbm 0.767 dnn 0.999 k=max 0.949 (236.6s)
+  0%|          | 0/256 [00:00<?, ?it/s]100%|██████████| 256/256 [00:00<00:00, 4664.85it/s]
+Some weights of DistilBertForSequenceClassification were not initialized from the model checkpoint at distilbert-base-uncased and are newly initialized: ['classifier.bias', 'classifier.weight', 'pre_classifier.bias', 'pre_classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+  0%|          | 0/8 [00:00<?, ?it/s]100%|██████████| 8/8 [00:00<00:00, 575.13it/s]
+  0%|          | 0/92 [00:00<?, ?it/s] 59%|█████▊    | 54/92 [00:00<00:00, 529.84it/s]100%|██████████| 92/92 [00:00<00:00, 518.93it/s]
+  0%|          | 0/255 [00:00<?, ?it/s] 25%|██▍       | 63/255 [00:00<00:00, 629.05it/s] 49%|████▉     | 126/255 [00:00<00:00, 419.01it/s] 67%|██████▋   | 172/255 [00:00<00:00, 306.00it/s] 81%|████████  | 207/255 [00:00<00:00, 221.69it/s] 92%|█████████▏| 234/255 [00:01<00:00, 158.13it/s]100%|█████████▉| 254/255 [00:01<00:00, 105.83it/s]100%|██████████| 255/255 [00:01<00:00, 160.92it/s]
+  0%|          | 0/8 [00:00<?, ?it/s]100%|██████████| 8/8 [00:00<00:00, 576.94it/s]
+  0%|          | 0/92 [00:00<?, ?it/s] 58%|█████▊    | 53/92 [00:00<00:00, 529.88it/s]100%|██████████| 92/92 [00:00<00:00, 518.44it/s]
+  0%|          | 0/255 [00:00<?, ?it/s] 25%|██▍       | 63/255 [00:00<00:00, 629.07it/s] 49%|████▉     | 126/255 [00:00<00:00, 419.54it/s] 67%|██████▋   | 172/255 [00:00<00:00, 310.23it/s] 81%|████████  | 207/255 [00:00<00:00, 223.72it/s] 92%|█████████▏| 234/255 [00:01<00:00, 158.34it/s]100%|█████████▉| 254/255 [00:01<00:00, 106.05it/s]100%|██████████| 255/255 [00:01<00:00, 161.45it/s]
+[conceptbench/semi_structured_s0] concept 0.849 cbm 0.656 dnn 0.989 k=max 0.928 (240.6s)
+  0%|          | 0/256 [00:00<?, ?it/s]100%|██████████| 256/256 [00:00<00:00, 4753.11it/s]
+Some weights of DistilBertForSequenceClassification were not initialized from the model checkpoint at distilbert-base-uncased and are newly initialized: ['classifier.bias', 'classifier.weight', 'pre_classifier.bias', 'pre_classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+  0%|          | 0/8 [00:00<?, ?it/s]100%|██████████| 8/8 [00:00<00:00, 570.19it/s]
+  0%|          | 0/92 [00:00<?, ?it/s] 58%|█████▊    | 53/92 [00:00<00:00, 526.25it/s]100%|██████████| 92/92 [00:00<00:00, 515.57it/s]
+  0%|          | 0/255 [00:00<?, ?it/s] 25%|██▍       | 63/255 [00:00<00:00, 624.71it/s] 49%|████▉     | 126/255 [00:00<00:00, 418.00it/s] 67%|██████▋   | 172/255 [00:00<00:00, 307.75it/s] 81%|████████  | 207/255 [00:00<00:00, 221.26it/s] 92%|█████████▏| 234/255 [00:01<00:00, 154.20it/s]100%|█████████▉| 254/255 [00:01<00:00, 104.38it/s]100%|██████████| 255/255 [00:01<00:00, 159.13it/s]
+  0%|          | 0/8 [00:00<?, ?it/s]100%|██████████| 8/8 [00:00<00:00, 577.07it/s]
+  0%|          | 0/92 [00:00<?, ?it/s] 58%|█████▊    | 53/92 [00:00<00:00, 526.44it/s]100%|██████████| 92/92 [00:00<00:00, 516.38it/s]
+  0%|          | 0/255 [00:00<?, ?it/s] 25%|██▍       | 63/255 [00:00<00:00, 627.20it/s] 49%|████▉     | 126/255 [00:00<00:00, 419.27it/s] 67%|██████▋   | 172/255 [00:00<00:00, 310.35it/s] 81%|████████  | 207/255 [00:00<00:00, 224.22it/s] 92%|█████████▏| 234/255 [00:01<00:00, 158.57it/s]100%|█████████▉| 254/255 [00:01<00:00, 106.16it/s]100%|██████████| 255/255 [00:01<00:00, 161.65it/s]
+[conceptbench/hard_s0] concept 0.859 cbm 0.699 dnn 0.980 k=max 0.942 (258.1s)
+  0%|          | 0/256 [00:00<?, ?it/s]100%|██████████| 256/256 [00:00<00:00, 4720.26it/s]
+Some weights of DistilBertForSequenceClassification were not initialized from the model checkpoint at distilbert-base-uncased and are newly initialized: ['classifier.bias', 'classifier.weight', 'pre_classifier.bias', 'pre_classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+  0%|          | 0/8 [00:00<?, ?it/s]100%|██████████| 8/8 [00:00<00:00, 552.06it/s]
+  0%|          | 0/92 [00:00<?, ?it/s] 58%|█████▊    | 53/92 [00:00<00:00, 527.59it/s]100%|██████████| 92/92 [00:00<00:00, 518.43it/s]
+  0%|          | 0/255 [00:00<?, ?it/s] 25%|██▍       | 63/255 [00:00<00:00, 628.53it/s] 49%|████▉     | 126/255 [00:00<00:00, 418.17it/s] 67%|██████▋   | 172/255 [00:00<00:00, 310.90it/s] 81%|████████  | 207/255 [00:00<00:00, 225.21it/s] 92%|█████████▏| 234/255 [00:01<00:00, 159.51it/s]100%|█████████▉| 254/255 [00:01<00:00, 106.97it/s]100%|██████████| 255/255 [00:01<00:00, 162.58it/s]
+  0%|          | 0/8 [00:00<?, ?it/s]100%|██████████| 8/8 [00:00<00:00, 556.10it/s]
+  0%|          | 0/92 [00:00<?, ?it/s] 58%|█████▊    | 53/92 [00:00<00:00, 527.95it/s]100%|██████████| 92/92 [00:00<00:00, 519.16it/s]
+  0%|          | 0/255 [00:00<?, ?it/s] 25%|██▌       | 64/255 [00:00<00:00, 629.05it/s] 50%|████▉     | 127/255 [00:00<00:00, 418.32it/s] 68%|██████▊   | 173/255 [00:00<00:00, 308.22it/s] 82%|████████▏ | 208/255 [00:00<00:00, 223.91it/s] 92%|█████████▏| 235/255 [00:01<00:00, 157.48it/s]100%|██████████| 255/255 [00:01<00:00, 100.88it/s]100%|██████████| 255/255 [00:01<00:00, 162.72it/s]
+[conceptbench/template_s1] concept 0.935 cbm 0.869 dnn 1.000 k=max 1.000 (209.6s)
+  0%|          | 0/256 [00:00<?, ?it/s]100%|██████████| 256/256 [00:00<00:00, 4769.01it/s]
+Some weights of DistilBertForSequenceClassification were not initialized from the model checkpoint at distilbert-base-uncased and are newly initialized: ['classifier.bias', 'classifier.weight', 'pre_classifier.bias', 'pre_classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+  0%|          | 0/8 [00:00<?, ?it/s]100%|██████████| 8/8 [00:00<00:00, 594.60it/s]
+  0%|          | 0/92 [00:00<?, ?it/s] 58%|█████▊    | 53/92 [00:00<00:00, 524.87it/s]100%|██████████| 92/92 [00:00<00:00, 514.75it/s]
+  0%|          | 0/255 [00:00<?, ?it/s] 25%|██▍       | 63/255 [00:00<00:00, 627.20it/s] 49%|████▉     | 126/255 [00:00<00:00, 418.53it/s] 67%|██████▋   | 172/255 [00:00<00:00, 310.64it/s] 81%|████████  | 207/255 [00:00<00:00, 224.03it/s] 92%|█████████▏| 234/255 [00:01<00:00, 158.87it/s]100%|█████████▉| 254/255 [00:01<00:00, 106.45it/s]100%|██████████| 255/255 [00:01<00:00, 161.80it/s]
+  0%|          | 0/8 [00:00<?, ?it/s]100%|██████████| 8/8 [00:00<00:00, 599.50it/s]
+  0%|          | 0/92 [00:00<?, ?it/s] 58%|█████▊    | 53/92 [00:00<00:00, 522.63it/s]100%|██████████| 92/92 [00:00<00:00, 514.41it/s]
+  0%|          | 0/255 [00:00<?, ?it/s] 25%|██▍       | 63/255 [00:00<00:00, 629.75it/s] 49%|████▉     | 126/255 [00:00<00:00, 417.80it/s] 67%|██████▋   | 172/255 [00:00<00:00, 310.66it/s] 81%|████████  | 207/255 [00:00<00:00, 223.71it/s] 92%|█████████▏| 234/255 [00:01<00:00, 158.71it/s]100%|█████████▉| 254/255 [00:01<00:00, 106.37it/s]100%|██████████| 255/255 [00:01<00:00, 161.84it/s]
+[conceptbench/semi_structured_s1] concept 0.870 cbm 0.904 dnn 0.909 k=max 0.978 (242.0s)
+  0%|          | 0/256 [00:00<?, ?it/s]100%|██████████| 256/256 [00:00<00:00, 4703.51it/s]
+Some weights of DistilBertForSequenceClassification were not initialized from the model checkpoint at distilbert-base-uncased and are newly initialized: ['classifier.bias', 'classifier.weight', 'pre_classifier.bias', 'pre_classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+  0%|          | 0/8 [00:00<?, ?it/s]100%|██████████| 8/8 [00:00<00:00, 580.91it/s]
+  0%|          | 0/92 [00:00<?, ?it/s] 59%|█████▊    | 54/92 [00:00<00:00, 533.94it/s]100%|██████████| 92/92 [00:00<00:00, 521.72it/s]
+  0%|          | 0/255 [00:00<?, ?it/s] 25%|██▌       | 64/255 [00:00<00:00, 628.37it/s] 50%|████▉     | 127/255 [00:00<00:00, 417.53it/s] 68%|██████▊   | 173/255 [00:00<00:00, 306.55it/s] 82%|████████▏ | 208/255 [00:00<00:00, 222.81it/s] 92%|█████████▏| 235/255 [00:01<00:00, 156.36it/s]100%|██████████| 255/255 [00:01<00:00, 99.93it/s] 100%|██████████| 255/255 [00:01<00:00, 161.45it/s]
+  0%|          | 0/8 [00:00<?, ?it/s]100%|██████████| 8/8 [00:00<00:00, 589.92it/s]
+  0%|          | 0/92 [00:00<?, ?it/s] 59%|█████▊    | 54/92 [00:00<00:00, 530.41it/s]100%|██████████| 92/92 [00:00<00:00, 520.04it/s]
+  0%|          | 0/255 [00:00<?, ?it/s] 25%|██▌       | 64/255 [00:00<00:00, 630.78it/s] 50%|█████     | 128/255 [00:00<00:00, 417.20it/s] 68%|██████▊   | 174/255 [00:00<00:00, 305.64it/s] 82%|████████▏ | 209/255 [00:00<00:00, 223.36it/s] 93%|█████████▎| 236/255 [00:01<00:00, 155.88it/s]100%|██████████| 255/255 [00:01<00:00, 162.80it/s]
+[conceptbench/hard_s1] concept 0.805 cbm 0.640 dnn 0.973 k=max 0.888 (253.8s)
+  0%|          | 0/256 [00:00<?, ?it/s]100%|██████████| 256/256 [00:00<00:00, 4658.26it/s]
+Some weights of DistilBertForSequenceClassification were not initialized from the model checkpoint at distilbert-base-uncased and are newly initialized: ['classifier.bias', 'classifier.weight', 'pre_classifier.bias', 'pre_classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+  0%|          | 0/8 [00:00<?, ?it/s]100%|██████████| 8/8 [00:00<00:00, 575.21it/s]
+  0%|          | 0/92 [00:00<?, ?it/s] 58%|█████▊    | 53/92 [00:00<00:00, 522.56it/s]100%|██████████| 92/92 [00:00<00:00, 514.73it/s]
+  0%|          | 0/255 [00:00<?, ?it/s] 25%|██▍       | 63/255 [00:00<00:00, 628.08it/s] 49%|████▉     | 126/255 [00:00<00:00, 420.81it/s] 67%|██████▋   | 172/255 [00:00<00:00, 311.55it/s] 81%|████████  | 207/255 [00:00<00:00, 225.30it/s] 92%|█████████▏| 234/255 [00:01<00:00, 159.42it/s]100%|█████████▉| 254/255 [00:01<00:00, 106.27it/s]100%|██████████| 255/255 [00:01<00:00, 162.00it/s]
+  0%|          | 0/8 [00:00<?, ?it/s]100%|██████████| 8/8 [00:00<00:00, 580.57it/s]
+  0%|          | 0/92 [00:00<?, ?it/s] 58%|█████▊    | 53/92 [00:00<00:00, 525.43it/s]100%|██████████| 92/92 [00:00<00:00, 516.02it/s]
+  0%|          | 0/255 [00:00<?, ?it/s] 25%|██▍       | 63/255 [00:00<00:00, 629.04it/s] 49%|████▉     | 126/255 [00:00<00:00, 421.11it/s] 68%|██████▊   | 173/255 [00:00<00:00, 308.53it/s] 82%|████████▏ | 208/255 [00:00<00:00, 223.13it/s] 92%|█████████▏| 235/255 [00:01<00:00, 156.28it/s]100%|██████████| 255/255 [00:01<00:00, 100.29it/s]100%|██████████| 255/255 [00:01<00:00, 161.74it/s]
+[conceptbench/template_s2] concept 0.977 cbm 0.950 dnn 1.000 k=max 0.990 (209.8s)
+  0%|          | 0/256 [00:00<?, ?it/s]100%|██████████| 256/256 [00:00<00:00, 4685.31it/s]
+Some weights of DistilBertForSequenceClassification were not initialized from the model checkpoint at distilbert-base-uncased and are newly initialized: ['classifier.bias', 'classifier.weight', 'pre_classifier.bias', 'pre_classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+  0%|          | 0/8 [00:00<?, ?it/s]100%|██████████| 8/8 [00:00<00:00, 580.50it/s]
+  0%|          | 0/92 [00:00<?, ?it/s] 58%|█████▊    | 53/92 [00:00<00:00, 526.98it/s]100%|██████████| 92/92 [00:00<00:00, 514.32it/s]
+  0%|          | 0/255 [00:00<?, ?it/s] 25%|██▍       | 63/255 [00:00<00:00, 628.95it/s] 49%|████▉     | 126/255 [00:00<00:00, 419.12it/s] 67%|██████▋   | 172/255 [00:00<00:00, 308.00it/s] 81%|████████  | 207/255 [00:00<00:00, 222.14it/s] 92%|█████████▏| 234/255 [00:01<00:00, 157.89it/s]100%|█████████▉| 254/255 [00:01<00:00, 105.93it/s]100%|██████████| 255/255 [00:01<00:00, 161.03it/s]
+  0%|          | 0/8 [00:00<?, ?it/s]100%|██████████| 8/8 [00:00<00:00, 593.39it/s]
+  0%|          | 0/92 [00:00<?, ?it/s] 59%|█████▊    | 54/92 [00:00<00:00, 529.57it/s]100%|██████████| 92/92 [00:00<00:00, 518.76it/s]
+  0%|          | 0/255 [00:00<?, ?it/s] 25%|██▌       | 64/255 [00:00<00:00, 630.97it/s] 50%|█████     | 128/255 [00:00<00:00, 415.39it/s] 68%|██████▊   | 174/255 [00:00<00:00, 304.08it/s] 82%|████████▏ | 209/255 [00:00<00:00, 222.02it/s] 93%|█████████▎| 236/255 [00:01<00:00, 154.96it/s]100%|██████████| 255/255 [00:01<00:00, 161.99it/s]
+[conceptbench/semi_structured_s2] concept 0.832 cbm 0.646 dnn 0.975 k=max 0.947 (241.6s)
+  0%|          | 0/256 [00:00<?, ?it/s]100%|██████████| 256/256 [00:00<00:00, 4596.83it/s]
+Some weights of DistilBertForSequenceClassification were not initialized from the model checkpoint at distilbert-base-uncased and are newly initialized: ['classifier.bias', 'classifier.weight', 'pre_classifier.bias', 'pre_classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+  0%|          | 0/8 [00:00<?, ?it/s]100%|██████████| 8/8 [00:00<00:00, 570.24it/s]
+  0%|          | 0/92 [00:00<?, ?it/s] 58%|█████▊    | 53/92 [00:00<00:00, 522.58it/s]100%|██████████| 92/92 [00:00<00:00, 510.46it/s]
+  0%|          | 0/255 [00:00<?, ?it/s] 24%|██▍       | 62/255 [00:00<00:00, 618.71it/s] 49%|████▊     | 124/255 [00:00<00:00, 414.25it/s] 67%|██████▋   | 170/255 [00:00<00:00, 309.74it/s] 80%|████████  | 205/255 [00:00<00:00, 219.92it/s] 91%|█████████ | 232/255 [00:01<00:00, 157.98it/s] 99%|█████████▉| 252/255 [00:01<00:00, 108.18it/s]100%|██████████| 255/255 [00:01<00:00, 157.15it/s]
+  0%|          | 0/8 [00:00<?, ?it/s]100%|██████████| 8/8 [00:00<00:00, 594.40it/s]
+  0%|          | 0/92 [00:00<?, ?it/s] 58%|█████▊    | 53/92 [00:00<00:00, 523.15it/s]100%|██████████| 92/92 [00:00<00:00, 510.30it/s]
+  0%|          | 0/255 [00:00<?, ?it/s] 24%|██▍       | 62/255 [00:00<00:00, 615.82it/s] 49%|████▊     | 124/255 [00:00<00:00, 413.60it/s] 67%|██████▋   | 170/255 [00:00<00:00, 306.28it/s] 80%|████████  | 205/255 [00:00<00:00, 219.07it/s] 91%|█████████ | 231/255 [00:01<00:00, 159.61it/s] 98%|█████████▊| 251/255 [00:01<00:00, 110.80it/s]100%|██████████| 255/255 [00:01<00:00, 156.94it/s]
+[conceptbench/hard_s2] concept 0.809 cbm 0.648 dnn 0.985 k=max 0.924 (257.5s)
+  0%|          | 0/256 [00:00<?, ?it/s]100%|██████████| 256/256 [00:00<00:00, 4781.20it/s]
+Some weights of DistilBertForSequenceClassification were not initialized from the model checkpoint at distilbert-base-uncased and are newly initialized: ['classifier.bias', 'classifier.weight', 'pre_classifier.bias', 'pre_classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+  0%|          | 0/8 [00:00<?, ?it/s]100%|██████████| 8/8 [00:00<00:00, 583.73it/s]
+  0%|          | 0/92 [00:00<?, ?it/s] 58%|█████▊    | 53/92 [00:00<00:00, 527.84it/s]100%|██████████| 92/92 [00:00<00:00, 517.40it/s]
+  0%|          | 0/255 [00:00<?, ?it/s] 25%|██▍       | 63/255 [00:00<00:00, 628.15it/s] 49%|████▉     | 126/255 [00:00<00:00, 419.34it/s] 67%|██████▋   | 172/255 [00:00<00:00, 310.89it/s] 81%|████████  | 207/255 [00:00<00:00, 223.00it/s] 92%|█████████▏| 234/255 [00:01<00:00, 157.75it/s]100%|█████████▉| 254/255 [00:01<00:00, 105.54it/s]100%|██████████| 255/255 [00:01<00:00, 160.90it/s]
+  0%|          | 0/8 [00:00<?, ?it/s]100%|██████████| 8/8 [00:00<00:00, 588.58it/s]
+  0%|          | 0/92 [00:00<?, ?it/s] 58%|█████▊    | 53/92 [00:00<00:00, 527.75it/s]100%|██████████| 92/92 [00:00<00:00, 517.84it/s]
+  0%|          | 0/255 [00:00<?, ?it/s] 25%|██▍       | 63/255 [00:00<00:00, 627.29it/s] 49%|████▉     | 126/255 [00:00<00:00, 419.16it/s] 67%|██████▋   | 172/255 [00:00<00:00, 310.58it/s] 81%|████████  | 207/255 [00:00<00:00, 223.56it/s] 92%|█████████▏| 234/255 [00:01<00:00, 157.78it/s]100%|█████████▉| 254/255 [00:01<00:00, 105.90it/s]100%|██████████| 255/255 [00:01<00:00, 161.24it/s]
+[conceptbench/omit0.2_semi_structured_s0] concept 0.798 cbm 0.431 dnn 0.870 k=max 0.873 (238.1s)
+  0%|          | 0/256 [00:00<?, ?it/s]100%|██████████| 256/256 [00:00<00:00, 4670.78it/s]
+Some weights of DistilBertForSequenceClassification were not initialized from the model checkpoint at distilbert-base-uncased and are newly initialized: ['classifier.bias', 'classifier.weight', 'pre_classifier.bias', 'pre_classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+  0%|          | 0/8 [00:00<?, ?it/s]100%|██████████| 8/8 [00:00<00:00, 580.38it/s]
+  0%|          | 0/92 [00:00<?, ?it/s] 58%|█████▊    | 53/92 [00:00<00:00, 525.23it/s]100%|██████████| 92/92 [00:00<00:00, 517.20it/s]
+  0%|          | 0/255 [00:00<?, ?it/s] 25%|██▍       | 63/255 [00:00<00:00, 629.95it/s] 49%|████▉     | 126/255 [00:00<00:00, 420.16it/s] 67%|██████▋   | 172/255 [00:00<00:00, 310.88it/s] 81%|████████  | 207/255 [00:00<00:00, 224.58it/s] 92%|█████████▏| 234/255 [00:01<00:00, 158.71it/s]100%|█████████▉| 254/255 [00:01<00:00, 106.27it/s]100%|██████████| 255/255 [00:01<00:00, 161.79it/s]
+  0%|          | 0/8 [00:00<?, ?it/s]100%|██████████| 8/8 [00:00<00:00, 579.88it/s]
+  0%|          | 0/92 [00:00<?, ?it/s] 58%|█████▊    | 53/92 [00:00<00:00, 529.65it/s]100%|██████████| 92/92 [00:00<00:00, 519.84it/s]
+  0%|          | 0/255 [00:00<?, ?it/s] 25%|██▍       | 63/255 [00:00<00:00, 628.73it/s] 49%|████▉     | 126/255 [00:00<00:00, 420.44it/s] 67%|██████▋   | 172/255 [00:00<00:00, 311.88it/s] 81%|████████  | 207/255 [00:00<00:00, 225.03it/s] 92%|█████████▏| 234/255 [00:01<00:00, 159.01it/s]100%|█████████▉| 254/255 [00:01<00:00, 105.93it/s]100%|██████████| 255/255 [00:01<00:00, 161.58it/s]
+[conceptbench/omit0.2_semi_structured_s1] concept 0.731 cbm 0.504 dnn 0.839 k=max 0.914 (236.5s)
+  0%|          | 0/256 [00:00<?, ?it/s]100%|██████████| 256/256 [00:00<00:00, 4513.25it/s]
+Some weights of DistilBertForSequenceClassification were not initialized from the model checkpoint at distilbert-base-uncased and are newly initialized: ['classifier.bias', 'classifier.weight', 'pre_classifier.bias', 'pre_classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+  0%|          | 0/8 [00:00<?, ?it/s]100%|██████████| 8/8 [00:00<00:00, 572.87it/s]
+  0%|          | 0/92 [00:00<?, ?it/s] 58%|█████▊    | 53/92 [00:00<00:00, 524.82it/s]100%|██████████| 92/92 [00:00<00:00, 508.96it/s]
+  0%|          | 0/255 [00:00<?, ?it/s] 25%|██▍       | 63/255 [00:00<00:00, 617.98it/s] 49%|████▉     | 125/255 [00:00<00:00, 412.04it/s] 67%|██████▋   | 171/255 [00:00<00:00, 307.91it/s] 81%|████████  | 206/255 [00:00<00:00, 220.80it/s] 91%|█████████▏| 233/255 [00:01<00:00, 157.91it/s] 99%|█████████▉| 253/255 [00:01<00:00, 106.74it/s]100%|██████████| 255/255 [00:01<00:00, 158.75it/s]
+  0%|          | 0/8 [00:00<?, ?it/s]100%|██████████| 8/8 [00:00<00:00, 584.61it/s]
+  0%|          | 0/92 [00:00<?, ?it/s] 58%|█████▊    | 53/92 [00:00<00:00, 521.36it/s]100%|██████████| 92/92 [00:00<00:00, 506.24it/s]
+  0%|          | 0/255 [00:00<?, ?it/s] 25%|██▍       | 63/255 [00:00<00:00, 621.94it/s] 49%|████▉     | 126/255 [00:00<00:00, 403.72it/s] 67%|██████▋   | 171/255 [00:00<00:00, 304.62it/s] 81%|████████  | 206/255 [00:00<00:00, 219.00it/s] 91%|█████████ | 232/255 [00:01<00:00, 159.06it/s] 99%|█████████▉| 252/255 [00:01<00:00, 109.06it/s]100%|██████████| 255/255 [00:01<00:00, 158.31it/s]
+[conceptbench/omit0.2_semi_structured_s2] concept 0.729 cbm 0.515 dnn 0.864 k=max 0.871 (239.0s)
+all done
+all done

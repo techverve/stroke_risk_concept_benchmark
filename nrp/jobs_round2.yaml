@@ -83,7 +83,7 @@ spec:
           git clone -q https://github.com/ustunb/concept-benchmark.git /cb && git -C /cb rev-parse HEAD
           pip install -q -e /cb "transformers==4.46.3" joblib cvxpy 2>&1 | tail -1
           mkdir -p /code && tar xzf /cfg/code.tar.gz -C /code && cd /code/experiments
-          python run_conceptbench.py --cb-root /cb --out $O ${SMOKE:-}
+          python run_conceptbench.py --cb-root /cb --out $O ${CB_ARGS:-} ${SMOKE:-}
           echo "all done"
         env:
         - {name: HOME, value: /tmp}
@@ -117,5 +117,66 @@ spec:
             - matchExpressions:
               - {key: topology.kubernetes.io/region, operator: In, values: [us-west]}
               - {key: nvidia.com/gpu.product, operator: In, values: [NVIDIA-GeForce-RTX-2080-Ti]}
+              - {key: kubernetes.io/hostname, operator: NotIn,
+                 values: [k8s-haosu-06.sdsc.optiputer.net, k8s-chase-ci-07.calit2.optiputer.net, ucm-fiona01.ucmerced.edu]}
+
+---
+# Rerun with soft concepts (concept_output_type=continuous) so the k-flip policy can select interventions.
+# torch 2.6 cu124 image widens the pool to any >=11 GB GPU (incl. V100).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: dsc291-cbench-soft
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 21600
+  ttlSecondsAfterFinished: 604800
+  template:
+    metadata:
+      labels: {run: dsc291-cbench-soft}
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: run
+        image: pytorch/pytorch:2.6.0-cuda12.4-cudnn9-runtime
+        command: ["bash", "-c"]
+        args:
+        - |
+          set -euo pipefail
+          O=/shared/dsc291/results; mkdir -p $O/logs && exec > >(tee -a $O/logs/cbench-soft-$(date +%Y%m%d-%H%M%S).log) 2>&1
+          nvidia-smi --query-gpu=name,memory.total --format=csv || true
+          export DEBIAN_FRONTEND=noninteractive; apt-get update -qq && apt-get install -y -qq git build-essential pkg-config libcairo2-dev >/dev/null
+          git clone -q https://github.com/ustunb/concept-benchmark.git /cb && git -C /cb rev-parse HEAD
+          pip install -q -e /cb "torch==2.6.0" "transformers==4.46.3" joblib cvxpy 2>&1 | tail -1
+          mkdir -p /code && tar xzf /cfg/code.tar.gz -C /code && cd /code/experiments
+          python run_conceptbench.py --cb-root /cb --out $O ${CB_ARGS:-} ${SMOKE:-}
+          echo "all done"
+        env:
+        - {name: HOME, value: /tmp}
+        - {name: HF_HOME, value: /shared/.cache/huggingface}
+        - {name: PYTHONUNBUFFERED, value: "1"}
+        - {name: TOKENIZERS_PARALLELISM, value: "false"}
+        - {name: CB_ARGS, value: "--concept-output continuous"}
+        volumeMounts:
+        - {name: shared, mountPath: /shared}
+        - {name: cfg, mountPath: /cfg}
+        - {name: dshm, mountPath: /dev/shm}
+        resources:
+          requests: {cpu: "2", memory: 8Gi, ephemeral-storage: 6Gi, nvidia.com/gpu: "1"}
+          limits: {cpu: "2", memory: 8Gi, ephemeral-storage: 6Gi, nvidia.com/gpu: "1"}
+      volumes:
+      - name: shared
+        persistentVolumeClaim: {claimName: ayush-shared}
+      - name: cfg
+        configMap: {name: dsc291-code}
+      - name: dshm
+        emptyDir: {medium: Memory, sizeLimit: 2Gi}
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:   # torch 2.6 cu124 runs on compute >= 5.0, so any >=11 GB GPU
+            - matchExpressions:
+              - {key: topology.kubernetes.io/region, operator: In, values: [us-west]}
+              - {key: nvidia.com/gpu.memory, operator: Gt, values: ["10000"]}
               - {key: kubernetes.io/hostname, operator: NotIn,
                  values: [k8s-haosu-06.sdsc.optiputer.net, k8s-chase-ci-07.calit2.optiputer.net, ucm-fiona01.ucmerced.edu]}

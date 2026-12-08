@@ -43,21 +43,21 @@ def to_concept_dataset(splits, concepts):
     return ds
 
 
-def run_one(rtp, mode, seed, n, out_root, kw, tag):
+def run_one(rtp, mode, seed, n, out_root, kw, tag, concept_output="binary"):
     from concept_benchmark.config import RobotBenchmarkConfig
     from experiments.utils import run_alignment
     t0 = time.time()
     splits, concepts, _ = make_splits(mode, seed, n=n, **kw)
     ds = to_concept_dataset(splits, concepts)
     cfg = RobotBenchmarkConfig(data_type="text", seed=seed, intervention_budgets=[1, 3, -1],
-                               intervention_regimes=["baseline", "expert"])
+                               intervention_regimes=["baseline", "expert"], concept_output_type=concept_output)
     cbm = rtp.train_cbm(cfg, ds)
     te = splits["test"]
     P = cbm.concept_detector.predict_proba(ds.test)
     y_cbm = cbm.predict(ds.test)
     dnn = rtp.train_dnn(cfg, ds)
     interv = rtp.run_interventions(cfg, cbm, ds)
-    m = {"suite": "conceptbench", "name": tag, "mode": mode, "seed": seed, **kw,
+    m = {"suite": "conceptbench", "name": tag, "mode": mode, "seed": seed, "concept_output": concept_output, **kw,
          **concept_metrics(concept_matrix(te, concepts), P, concepts),
          **{f"cb_cbm_{k}": v for k, v in class_metrics(te.y, y_cbm).items()},
          "cb_dnn_acc": dnn["accuracy"], "dnn_model": dnn.get("model")}
@@ -88,6 +88,8 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--seeds", default="0,1,2")
     ap.add_argument("--n", type=int, default=5000)
+    ap.add_argument("--concept-output", default="binary", choices=["binary", "continuous"],
+                    help="upstream concept_output_type; continuous gives the k-flip policy soft probabilities")
     ap.add_argument("--smoke", action="store_true")
     a = ap.parse_args()
     sys.path[:0] = [a.cb_root, str(Path(a.cb_root) / "scripts")]
@@ -97,13 +99,13 @@ def main():
     _orig = transformers.AutoModelForSequenceClassification.from_pretrained
     transformers.AutoModelForSequenceClassification.from_pretrained = (
         lambda *args, **kw: _orig(*args, **{**kw, "num_labels": len(CLASS_NAMES)}))
-    out = Path(a.out) / ("smoke_conceptbench" if a.smoke else "conceptbench")
+    out = Path(a.out) / (("smoke_" if a.smoke else "") + "conceptbench" + ("_soft" if a.concept_output == "continuous" else ""))
     seeds = [0] if a.smoke else [int(s) for s in a.seeds.split(",")]
     n = 500 if a.smoke else a.n
     todo = [(md, s, {}, f"{md}_s{s}") for s in seeds for md in ("template", "semi_structured", "hard")]
     if not a.smoke:
         todo += [("semi_structured", s, {"omit_positive_prob": 0.2}, f"omit0.2_semi_structured_s{s}") for s in seeds]
-    rows = [run_one(rtp, md, s, n, out, kw, tag) for md, s, kw, tag in (todo[:1] if a.smoke else todo)]
+    rows = [run_one(rtp, md, s, n, out, kw, tag, a.concept_output) for md, s, kw, tag in (todo[:1] if a.smoke else todo)]
     pd.DataFrame([{k: v for k, v in r.items() if not isinstance(v, (dict, list))} for r in rows]).to_csv(
         out / "summary.csv", index=False)
     (out / "all_metrics.json").write_text(json.dumps(rows, default=float))
