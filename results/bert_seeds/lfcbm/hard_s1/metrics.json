@@ -1,0 +1,21 @@
+{
+ "suite": "lfcbm",
+ "name": "hard_s1",
+ "mode": "hard",
+ "seed": 1,
+ "kw": {},
+ "model": "lfcbm_mpnet",
+ "concept_auc_mean": 0.7041537476992629,
+ "concept_auc": {
+  "chf": 0.644452386509511,
+  "hypertension": 0.8747814089297462,
+  "age_ge_75": 0.621090425531915,
+  "diabetes": 0.7445407415165479,
+  "stroke_tia": 0.8857537594983793,
+  "vascular": 0.7373659022743726,
+  "age_65_74": 0.47242185924581565,
+  "female": 0.6528234980878154
+ },
+ "lfcbm_acc": 0.567,
+ "lfcbm_macro_f1": 0.5594574539231695
+}
