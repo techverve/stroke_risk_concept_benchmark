@@ -241,30 +241,81 @@ def run_lfcbm(spec, out_root, n):
     return m
 
 
+def variants(seed):
+    return [dict(suite="missing", name=f"omit0.2_semi_structured_s{seed}", mode="semi_structured", seed=seed,
+                 kw=dict(omit_positive_prob=0.2)),
+            dict(suite="female", name=f"cha2ds2_vasc_s{seed}", mode="semi_structured", seed=seed,
+                 kw=dict(label_rule="cha2ds2_vasc")),
+            dict(suite="correlation", name=f"corr2.0_s{seed}", mode="semi_structured", seed=seed,
+                 kw=dict(correlation=2.0, omit_positive_prob=0.2)),
+            dict(suite="granularity", name=f"subtypes_semi_structured_s{seed}", mode="semi_structured", seed=seed,
+                 kw=dict(concept_preset="subtypes")),
+            dict(suite="noise", name=f"noise0.2_s{seed}", mode="semi_structured", seed=seed, kw=dict(label_noise=0.2))]
+
+
+def run_joint_sweep(spec, tok, out_root, n, settings):
+    """Joint CBM only, several (epochs, lambda) settings, to check whether its instability is under-training."""
+    splits, concepts, _ = make_splits(spec["mode"], spec["seed"], n=n, **spec["kw"])
+    tr, te = splits["train"], splits["test"]
+    enc = lambda notes: tok(list(notes), truncation=True, max_length=256)["input_ids"]  # noqa: E731
+    e_tr, e_te = enc(tr.note), enc(te.note)
+    Ctr, Cte = concept_matrix(tr, concepts), concept_matrix(te, concepts)
+    rows = []
+    for ep, lam in settings:
+        t0 = time.time()
+        net = train("joint", e_tr, Ctr, tr.y.to_numpy(), len(concepts), ep, lam=lam, seed=spec["seed"])
+        P, yp = infer(net, e_te)
+        m = dict(spec, epochs=ep, lam=lam, **{f"joint_{k}": v for k, v in class_metrics(te.y, yp).items()},
+                 joint_concept_acc=concept_metrics(Cte, P, concepts)["concept_acc"],
+                 joint_concept_macro_f1=concept_metrics(Cte, P, concepts)["concept_macro_f1"],
+                 seconds=round(time.time() - t0, 1))
+        m["intervene_joint_uncertainty"] = intervention_curve(joint_head_predict(net), P, Cte, te.y.to_numpy())
+        tag = f"{spec['name']}_ep{ep}_lam{lam:g}"
+        save_run(Path(out_root) / "joint_sweep" / tag, te, concepts, P, yp, m,
+                 title=f"ClinicalBERT joint CBM | {tag} | acc {m['joint_acc']:.3f}")
+        print(f"[joint/{tag}] concept {m['joint_concept_acc']:.3f} acc {m['joint_acc']:.3f} ({m['seconds']}s)",
+              flush=True)
+        rows.append(m)
+        del net
+        torch.cuda.empty_cache()
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--seeds", default="0,1,2")
     ap.add_argument("--n", type=int, default=5000)
     ap.add_argument("--epochs", type=int, default=4)
+    ap.add_argument("--plan", default="all", choices=["all", "ablate"],
+                    help="all: the original suite; ablate: setting variants for --seeds + joint-CBM sweep")
     ap.add_argument("--smoke", action="store_true")
     a = ap.parse_args()
     seeds = [0] if a.smoke else [int(s) for s in a.seeds.split(",")]
     n, epochs = (400, 1) if a.smoke else (a.n, a.epochs)
-    out = Path(a.out) / ("smoke_gpu" if a.smoke else "bert")
     print(torch.cuda.get_device_name(0), flush=True)
     tok = AutoTokenizer.from_pretrained(ENCODER)
+    if a.plan == "ablate":
+        out = Path(a.out) / ("smoke_gpu_ablate" if a.smoke else "bert_seeds")
+        todo = [v for s in seeds for v in variants(s)]
+        rows = [run_dataset(s, tok, out, n, epochs) for s in (todo[:1] if a.smoke else todo)]
+        write_summary(rows, out / "summary.csv")
+        settings = [(1, 1.0)] if a.smoke else [(8, 1.0), (8, 5.0)]
+        core = [dict(suite="core", name=f"{md}_s{s}", mode=md, seed=s, kw={})
+                for s in ([0] if a.smoke else (0, 1, 2)) for md in ("template", "semi_structured", "hard")]
+        jrows = [r for c in (core[:1] if a.smoke else core) for r in run_joint_sweep(c, tok, out, n, settings)]
+        write_summary(jrows, out / "joint_sweep_summary.csv")
+        lf = [run_lfcbm(dict(suite="lfcbm", name=f"{md}_s{s}", mode=md, seed=s, kw={}), out, n)
+              for s in ([] if a.smoke else (1, 2)) for md in ("template", "semi_structured", "hard")]
+        if lf:
+            write_summary(lf, out / "lfcbm_summary.csv")
+        (out / "all_metrics.json").write_text(json.dumps(rows + jrows + lf, default=float))
+        print("all done", flush=True)
+        return
+    out = Path(a.out) / ("smoke_gpu" if a.smoke else "bert")
     todo = [dict(suite="core", name=f"{md}_s{s}", mode=md, seed=s, kw={})
             for s in seeds for md in ("template", "semi_structured", "hard")]
-    todo += [dict(suite="missing", name="omit0.2_semi_structured_s0", mode="semi_structured", seed=0,
-                  kw=dict(omit_positive_prob=0.2)),
-             dict(suite="female", name="cha2ds2_vasc_s0", mode="semi_structured", seed=0,
-                  kw=dict(label_rule="cha2ds2_vasc")),
-             dict(suite="correlation", name="corr2.0_s0", mode="semi_structured", seed=0,
-                  kw=dict(correlation=2.0, omit_positive_prob=0.2)),
-             dict(suite="granularity", name="subtypes_semi_structured_s0", mode="semi_structured", seed=0,
-                  kw=dict(concept_preset="subtypes")),
-             dict(suite="noise", name="noise0.2_s0", mode="semi_structured", seed=0, kw=dict(label_noise=0.2))]
+    todo += variants(0)
     if a.smoke:
         todo = todo[:1]
     rows = [run_dataset(s, tok, out, n, epochs) for s in todo]

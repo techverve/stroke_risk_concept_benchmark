@@ -1,0 +1,25 @@
+{
+ "suite": "core",
+ "name": "semi_structured_s1",
+ "mode": "semi_structured",
+ "seed": 1,
+ "kw": {},
+ "epochs": 8,
+ "lam": 5.0,
+ "joint_acc": 0.659,
+ "joint_macro_f1": 0.6424884375506321,
+ "joint_concept_acc": 0.9998750000000001,
+ "joint_concept_macro_f1": 0.9994813278008299,
+ "seconds": 135.7,
+ "intervene_joint_uncertainty": [
+  0.659,
+  0.649,
+  0.649,
+  0.649,
+  0.649,
+  0.649,
+  0.649,
+  0.649,
+  0.649
+ ]
+}

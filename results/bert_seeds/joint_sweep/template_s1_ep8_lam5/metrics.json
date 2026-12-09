@@ -1,0 +1,25 @@
+{
+ "suite": "core",
+ "name": "template_s1",
+ "mode": "template",
+ "seed": 1,
+ "kw": {},
+ "epochs": 8,
+ "lam": 5.0,
+ "joint_acc": 0.66,
+ "joint_macro_f1": 0.6431790286968453,
+ "joint_concept_acc": 1.0,
+ "joint_concept_macro_f1": 1.0,
+ "seconds": 105.3,
+ "intervene_joint_uncertainty": [
+  0.66,
+  0.66,
+  0.649,
+  0.649,
+  0.649,
+  0.649,
+  0.649,
+  0.649,
+  0.649
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "suite": "core",
+ "name": "hard_s0",
+ "mode": "hard",
+ "seed": 0,
+ "kw": {},
+ "epochs": 8,
+ "lam": 1.0,
+ "joint_acc": 0.945,
+ "joint_macro_f1": 0.9459486311137901,
+ "joint_concept_acc": 0.896125,
+ "joint_concept_macro_f1": 0.7708585348284152,
+ "seconds": 149.7,
+ "intervene_joint_uncertainty": [
+  0.945,
+  0.662,
+  0.65,
+  0.609,
+  0.548,
+  0.548,
+  0.548,
+  0.548,
+  0.548
+ ]
+}

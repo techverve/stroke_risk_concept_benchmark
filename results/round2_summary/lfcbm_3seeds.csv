@@ -1,0 +1,4 @@
+mode,concept_auc_mean,lfcbm_acc,n_seeds
+hard,0.707 ± 0.005,0.59 ± 0.027,3
+semi_structured,0.729 ± 0.006,0.598 ± 0.01,3
+template,0.684 ± 0.001,0.887 ± 0.02,3
