@@ -4,6 +4,8 @@ Synthetic clinical notes for patients with atrial fibrillation, built to test co
 Each row has a note (input), 8 risk-factor concepts (0/1), and an anticoagulation class (0 none, 1 consider, 2 recommend).
 Labels come from the clinical CHA2DS2-VA rule (2024 ESC guidelines), so the ground truth is exact and the dataset can be any size.
 
+**Datasets:** the datasets used to run all the experiments are in [`data/`](data/): one CSV per note mode (`stroke_risk_template.csv`, `stroke_risk_semi_structured.csv`, `stroke_risk_hard.csv`; 5,000 patients each, seed 0) and the LLM-written notes (`stroke_risk_llm_written_semi_structured.csv`). The experiment scripts rebuild the same data from the generator for each seed (`make_splits` in `experiments/common.py`), so seeds 1 and 2 and the setting sweeps are generated rather than stored.
+
 ## Setup
 
 Requires Python 3.9+ with `numpy` and `pandas` (`scikit-learn` only for the example baselines).
@@ -139,4 +141,4 @@ Findings so far:
 - [x] Granularity (8 vs 13 concepts), label noise, model families incl. LF-CBM / LLM
 - [ ] Later: real AF version from MIMIC-IV (needs PhysioNet credentialing; loader plan in `experiments/mimic_stub.py`)
 - [x] Optional LLM rewrite of notes with automatic fact checks
-- [ ] Write the dataset section of the paper
+- [x] Write the dataset section of the paper
